@@ -1,6 +1,6 @@
 const passport = require('passport');
 const GoogleStrategy = require('passport-google-oauth20').Strategy;
-const { v4: uuidv4 } = require('uuid');
+const { randomUUID: uuidv4 } = require('crypto');
 const bcrypt = require('bcryptjs');
 const https = require('https');
 const http = require('http');
@@ -58,7 +58,10 @@ function downloadGoogleAvatarUrl(url, filePath, filename, resolve) {
   });
 }
 
-passport.use(new GoogleStrategy({
+// Google OAuth est optionnel : sans GOOGLE_CLIENT_ID, l'API démarre sans cette stratégie
+const googleEnabled = Boolean(process.env.GOOGLE_CLIENT_ID && process.env.GOOGLE_CLIENT_SECRET);
+
+if (googleEnabled) passport.use(new GoogleStrategy({
   clientID: process.env.GOOGLE_CLIENT_ID,
   clientSecret: process.env.GOOGLE_CLIENT_SECRET,
   callbackURL: process.env.GOOGLE_CALLBACK_URL
@@ -92,7 +95,7 @@ passport.use(new GoogleStrategy({
       return done(null, user);
     }
 
-    // New user — create account
+    // New user - create account
     const newId = uuidv4();
     const fakePassword = await bcrypt.hash(uuidv4(), 10);
 
@@ -116,5 +119,7 @@ passport.use(new GoogleStrategy({
     return done(err, null);
   }
 }));
+
+passport.googleEnabled = googleEnabled;
 
 module.exports = passport;

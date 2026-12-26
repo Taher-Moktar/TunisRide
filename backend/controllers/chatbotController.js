@@ -1,4 +1,4 @@
-// Chatbot TunisRide — système de réponses par mots clés, 100% gratuit
+// Chatbot TunisRide - système de réponses par mots clés, 100% gratuit
 
 const RESPONSES = {
   reservation: {
@@ -83,7 +83,7 @@ const RESPONSES = {
   }
 };
 
-// Mots clés par sujet — ordre : du plus spécifique au plus général
+// Mots clés par sujet - ordre : du plus spécifique au plus général
 const KEYWORDS = {
   annuler:      ['annul', 'cancel', 'إلغاء', 'الغاء'],
   prix:         ['prix', 'tarif', 'coût', 'cout', 'combien', 'price', 'cost', 'سعر', 'تكلف', 'بكم'],

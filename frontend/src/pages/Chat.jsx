@@ -6,8 +6,8 @@ import { useAuth } from '../context/AuthContext';
 import { useSocket } from '../context/SocketContext';
 import api from '../utils/axios';
 import toast from 'react-hot-toast';
+import { API_URL } from '../config';
 
-const API_URL = process.env.REACT_APP_API_URL || 'http://localhost:5000';
 
 export default function Chat() {
   const { trajet_id } = useParams();

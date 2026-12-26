@@ -1,16 +1,28 @@
-import React, { useState, useEffect } from 'react';
+import { useState, useEffect } from 'react';
 import { useParams, Link } from 'react-router-dom';
 import { motion } from 'framer-motion';
 import {
-  Star, Car, Shield, Award, Phone, MessageCircle,
-  ArrowLeft, Calendar, Clock, MapPin, ChevronRight, Users, MessageSquare,
-  AlertTriangle, ChevronLeft
+  Car,
+  Shield,
+  Award,
+  Phone,
+  MessageCircle,
+  ArrowLeft,
+  Calendar,
+  Clock,
+  MapPin,
+  ChevronRight,
+  Users,
+  MessageSquare,
+  AlertTriangle,
+  ChevronLeft
 } from 'lucide-react';
 import api from '../utils/axios';
 import { useMessages } from '../context/MessageContext';
 import { useAuth } from '../context/AuthContext';
-
-const API_URL = process.env.REACT_APP_API_URL || 'http://localhost:5000';
+import { API_URL } from '../config';
+import NoteChart from '../components/profilPublic/NoteChart';
+import StarMini from '../components/profilPublic/StarMini';
 
 const SIGNALEMENT_LABELS = {
   conduite_dangereuse: 'Conduite dangereuse',
@@ -19,53 +31,6 @@ const SIGNALEMENT_LABELS = {
   arnaque: 'Arnaque / Escroquerie',
   autre: 'Autre',
 };
-
-function StarRating({ note, total }) {
-  return (
-    <div className="flex items-center gap-1.5">
-      {[1,2,3,4,5].map(i => (
-        <Star key={i} className={`w-5 h-5 ${i <= Math.round(note) ? 'text-amber-400 fill-amber-400' : 'text-gray-300'}`} />
-      ))}
-      <span className="font-bold text-gray-900 dark:text-white ml-1">{parseFloat(note || 0).toFixed(1)}</span>
-      {total !== undefined && <span className="text-gray-400 text-sm">({total} avis)</span>}
-    </div>
-  );
-}
-
-function StarMini({ note }) {
-  return (
-    <div className="flex items-center gap-0.5">
-      {[1,2,3,4,5].map(i => (
-        <Star key={i} className={`w-3 h-3 ${i <= note ? 'text-amber-400 fill-amber-400' : 'text-gray-300'}`} />
-      ))}
-    </div>
-  );
-}
-
-function NoteChart({ evaluations }) {
-  const counts = [5,4,3,2,1].map(n => ({
-    note: n,
-    count: evaluations.filter(e => e.note === n).length
-  }));
-  const max = Math.max(...counts.map(c => c.count), 1);
-  return (
-    <div className="space-y-1.5 mb-4">
-      {counts.map(({ note, count }) => (
-        <div key={note} className="flex items-center gap-2 text-xs">
-          <span className="w-3 text-right text-gray-500">{note}</span>
-          <Star className="w-3 h-3 text-amber-400 fill-amber-400 flex-shrink-0" />
-          <div className="flex-1 bg-gray-100 dark:bg-gray-700 rounded-full h-2">
-            <div
-              className="bg-amber-400 h-2 rounded-full transition-all"
-              style={{ width: `${(count / max) * 100}%` }}
-            />
-          </div>
-          <span className="w-4 text-gray-400">{count}</span>
-        </div>
-      ))}
-    </div>
-  );
-}
 
 const PAGE_SIZE = 10;
 

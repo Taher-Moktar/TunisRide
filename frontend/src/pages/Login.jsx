@@ -4,6 +4,7 @@ import { motion } from 'framer-motion';
 import { useAuth } from '../context/AuthContext';
 import { Mail, Lock, Car, Eye, EyeOff, AlertCircle } from 'lucide-react';
 import toast from 'react-hot-toast';
+import { API_URL } from '../config';
 
 export default function Login() {
   const { login } = useAuth();
@@ -131,7 +132,7 @@ export default function Login() {
 
           {/* Google button */}
           <a
-            href={`${process.env.REACT_APP_API_URL || 'http://localhost:5000'}/api/auth/google`}
+            href={`${API_URL}/api/auth/google`}
             className="mt-4 flex items-center justify-center gap-3 w-full py-3 border border-gray-300 dark:border-gray-600 rounded-lg bg-white dark:bg-gray-700 hover:bg-gray-50 dark:hover:bg-gray-600 transition-colors text-sm font-medium text-gray-700 dark:text-gray-200"
           >
             <svg width="18" height="18" viewBox="0 0 18 18" xmlns="http://www.w3.org/2000/svg">

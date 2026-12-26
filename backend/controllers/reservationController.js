@@ -1,4 +1,4 @@
-const { v4: uuidv4 } = require('uuid');
+const { randomUUID: uuidv4 } = require('crypto');
 const pool = require('../config/database');
 const { getIO } = require('../config/socket');
 const { generateQRCode } = require('../services/qrService');
@@ -208,7 +208,7 @@ async function createReservation(req, res, next) {
       );
     } catch (insertErr) {
       if (insertErr.code === 'ER_BAD_FIELD_ERROR') {
-        // La colonne nombre_places n'existe pas encore → fallback
+        // La colonne nombre_places n'existe pas encore -> fallback
         await conn.execute(
           `INSERT INTO reservations (id, trajet_id, passager_id, statut, qr_code) VALUES (?, ?, ?, 'en_attente', ?)`,
           [reservationId, trajet_id, req.user.id, reservationId]
@@ -334,7 +334,7 @@ async function accepterReservation(req, res, next) {
       return res.status(403).json({ message: 'Non autorisé.' });
     }
 
-    // Idempotent : déjà acceptée → succès direct (double-clic / double requête)
+    // Idempotent : déjà acceptée -> succès direct (double-clic / double requête)
     if (resa.statut === 'confirmé') {
       return res.json({ message: 'Réservation déjà acceptée.', reservation_id: id, already_done: true });
     }
@@ -633,7 +633,7 @@ async function partagerReservation(req, res, next) {
     if (rows.length === 0) return res.status(404).json({ message: 'Réservation introuvable.' });
 
     const resa = rows[0];
-    const token = require('uuid').v4();
+    const token = require('crypto').randomUUID();
 
     await pool.execute(
       'INSERT INTO partage_trajet (reservation_id, token_unique, email_proche, nom_proche) VALUES (?, ?, ?, ?)',

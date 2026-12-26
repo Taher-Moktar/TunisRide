@@ -3,11 +3,10 @@ import { MapContainer, TileLayer, Marker, Popup, Polyline } from 'react-leaflet'
 import L from 'leaflet';
 import 'leaflet/dist/leaflet.css';
 import { Car, Users, Clock, RefreshCw, Radio, Phone, User } from 'lucide-react';
-import { AdminSidebar } from './Dashboard';
+import AdminSidebar from '../../components/admin/AdminSidebar';
 import { useSocket } from '../../context/SocketContext';
 import api from '../../utils/axios';
-
-const API_URL = process.env.REACT_APP_API_URL || 'http://localhost:5000';
+import { API_URL } from '../../config';
 
 // Icône voiture custom
 function makeCarIcon(color = '#00B894') {
@@ -148,7 +147,7 @@ export default function AdminTracking() {
 
                   return (
                     <React.Fragment key={t.id}>
-                      {/* Ligne trajet départ → arrivée */}
+                      {/* Ligne trajet départ -> arrivée */}
                       {t.lat_depart && t.lng_depart && t.lat_arrivee && t.lng_arrivee && (
                         <Polyline
                           positions={[

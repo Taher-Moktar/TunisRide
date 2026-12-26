@@ -1,12 +1,17 @@
 require('dotenv').config();
 const bcrypt = require('bcryptjs');
-const { v4: uuidv4 } = require('uuid');
+const { randomUUID: uuidv4 } = require('crypto');
 
 // Connexion directe à MySQL sans pool
 const mysql = require('mysql2/promise');
 
-const ADMIN_EMAIL = 'admin@tunisride.tn';
-const ADMIN_PASSWORD = process.env.ADMIN_DEFAULT_PASSWORD || 'ChangeMe123!';
+const ADMIN_EMAIL = process.env.ADMIN_EMAIL || 'admin@tunisride.tn';
+const ADMIN_PASSWORD = process.env.ADMIN_DEFAULT_PASSWORD;
+
+if (!ADMIN_PASSWORD || ADMIN_PASSWORD.length < 12) {
+  console.error('❌ Définir ADMIN_DEFAULT_PASSWORD (12 caractères minimum) dans backend/.env');
+  process.exit(1);
+}
 
 async function resetAdmin() {
   let conn;
@@ -56,7 +61,7 @@ async function resetAdmin() {
     console.log('═══════════════════════════════════');
     console.log('  Identifiants administrateur :');
     console.log(`  Email    : ${ADMIN_EMAIL}`);
-    console.log(`  Password : ${ADMIN_PASSWORD}`);
+    console.log('  Password : (valeur de ADMIN_DEFAULT_PASSWORD dans .env)');
     console.log('═══════════════════════════════════');
   } catch (err) {
     console.error('❌ Erreur reset-admin:', err.message);

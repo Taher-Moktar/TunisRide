@@ -3,9 +3,10 @@ import { motion, AnimatePresence } from 'framer-motion';
 import { ShieldOff, Trash2, User, Phone, CreditCard, Calendar, AlertCircle, CheckCircle, X } from 'lucide-react';
 import toast from 'react-hot-toast';
 import api from '../../utils/axios';
-import { AdminSidebar } from './Dashboard';
+import AdminSidebar from '../../components/admin/AdminSidebar';
+import { API_URL } from '../../config';
 
-// ─── Modal de confirmation ────────────────────────────────────────────────────
+// Modal de confirmation
 function ConfirmModal({ entry, onConfirm, onCancel }) {
   return (
     <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/60 backdrop-blur-sm p-4">
@@ -52,7 +53,7 @@ function ConfirmModal({ entry, onConfirm, onCancel }) {
   );
 }
 
-// ─── Carte blacklist ──────────────────────────────────────────────────────────
+// Carte blacklist
 function BlacklistCard({ entry, onRetirer }) {
   const date = new Date(entry.created_at).toLocaleDateString('fr-FR', {
     day: '2-digit', month: 'long', year: 'numeric'
@@ -72,7 +73,7 @@ function BlacklistCard({ entry, onRetirer }) {
           <div className="w-12 h-12 bg-red-100 dark:bg-red-900/30 rounded-full flex items-center justify-center flex-shrink-0">
             {entry.photo_profil ? (
               <img
-                src={`${process.env.REACT_APP_API_URL || 'http://localhost:5000'}/uploads/${entry.photo_profil}`}
+                src={`${API_URL}/uploads/${entry.photo_profil}`}
                 alt=""
                 className="w-12 h-12 rounded-full object-cover"
               />
@@ -141,7 +142,7 @@ function BlacklistCard({ entry, onRetirer }) {
   );
 }
 
-// ─── Page principale ──────────────────────────────────────────────────────────
+// Page principale
 export default function AdminBlacklist() {
   const [list, setList]           = useState([]);
   const [loading, setLoading]     = useState(true);

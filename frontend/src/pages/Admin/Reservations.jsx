@@ -1,14 +1,11 @@
 import React, { useState, useEffect } from 'react';
 import { motion } from 'framer-motion';
-import {
-  Calendar, ChevronLeft, ChevronRight, Filter, CheckCircle,
-  XCircle, Clock, X, QrCode, TrendingUp
-} from 'lucide-react';
+import { ChevronLeft, ChevronRight, CheckCircle, XCircle, X, TrendingUp } from 'lucide-react';
 import toast from 'react-hot-toast';
-import { AdminSidebar } from './Dashboard';
+import AdminSidebar from '../../components/admin/AdminSidebar';
 import api from '../../utils/axios';
+import { API_URL } from '../../config';
 
-const API_URL = process.env.REACT_APP_API_URL || 'http://localhost:5000';
 
 const STATUT_CONFIG = {
   'en_attente': { label: 'En attente', bg: 'bg-amber-100 text-amber-700', dot: 'bg-amber-400' },

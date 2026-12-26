@@ -2,8 +2,8 @@ import React, { useState } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 import { motion, AnimatePresence } from 'framer-motion';
 import { User, Mail, Lock, Phone, Car, Upload, CheckCircle, AlertCircle, Eye, EyeOff, Calendar, CreditCard, Camera, X } from 'lucide-react';
-import toast from 'react-hot-toast';
 import api from '../utils/axios';
+import { API_URL } from '../config';
 
 const steps = ['Informations', 'Photo & Securite', 'Confirmation'];
 
@@ -240,7 +240,7 @@ export default function Register() {
                   <div className="flex-1 h-px bg-gray-200 dark:bg-gray-700" />
                 </div>
                 <a
-                  href={`${process.env.REACT_APP_API_URL || 'http://localhost:5000'}/api/auth/google`}
+                  href={`${API_URL}/api/auth/google`}
                   className="flex items-center justify-center gap-3 w-full py-3 border border-gray-300 dark:border-gray-600 rounded-lg bg-white dark:bg-gray-700 hover:bg-gray-50 dark:hover:bg-gray-600 transition-colors text-sm font-medium text-gray-700 dark:text-gray-200"
                 >
                   <svg width="18" height="18" viewBox="0 0 18 18" xmlns="http://www.w3.org/2000/svg">

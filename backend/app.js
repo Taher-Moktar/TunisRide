@@ -23,7 +23,7 @@ app.use(cors({
   allowedHeaders: ['Content-Type', 'Authorization']
 }));
 
-// Session (OAuth state only — not used for user auth)
+// Session (OAuth state only - not used for user auth)
 app.use(session({
   secret: process.env.SESSION_SECRET || 'tunisride_session_secret',
   resave: false,
@@ -31,7 +31,7 @@ app.use(session({
   cookie: { secure: false, maxAge: 5 * 60 * 1000 } // 5 min, just for OAuth flow
 }));
 
-// Passport (no session middleware — JWTs handle auth)
+// Passport (no session middleware - JWTs handle auth)
 app.use(passport.initialize());
 
 // Rate limiting global

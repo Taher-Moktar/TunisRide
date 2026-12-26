@@ -24,13 +24,18 @@ router.post('/reset-password', resetPassword);
 router.post('/refresh-token', refreshToken);
 router.get('/refresh-role', verifyToken, refreshRole);
 
-// Google OAuth
-router.get('/google', passport.authenticate('google', {
+// Google OAuth (désactivé si non configuré dans .env)
+const requireGoogle = (req, res, next) => passport.googleEnabled
+  ? next()
+  : res.status(503).json({ message: 'Connexion Google non configurée.' });
+
+router.get('/google', requireGoogle, passport.authenticate('google', {
   scope: ['profile', 'email'],
   session: false
 }));
 
 router.get('/google/callback',
+  requireGoogle,
   passport.authenticate('google', { session: false, failureRedirect: `${process.env.FRONTEND_URL}/login?error=google` }),
   (req, res) => {
     const user = req.user;

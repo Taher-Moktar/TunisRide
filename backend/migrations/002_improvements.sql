@@ -1,4 +1,4 @@
--- Migration 002 — Améliorations TunisRide
+-- Migration 002 - Améliorations TunisRide
 -- Exécuter après database.sql
 
 USE tunisride;

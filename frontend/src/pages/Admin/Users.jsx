@@ -1,16 +1,14 @@
 import React, { useState, useEffect } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
 import {
-  Search, Shield, ShieldOff, Trash2, ChevronLeft, ChevronRight,
-  AlertTriangle, X, User, Mail, Phone, Calendar, MapPin,
-  Star, Flag, Award, Activity, Eye, MessageSquare
+  Search, Shield, ShieldOff, Trash2, ChevronLeft, ChevronRight, AlertTriangle, X, Mail, Phone, Calendar, Star, Award, Activity, Eye, MessageSquare
 } from 'lucide-react';
 import toast from 'react-hot-toast';
-import { AdminSidebar } from './Dashboard';
+import AdminSidebar from '../../components/admin/AdminSidebar';
 import api from '../../utils/axios';
 import { useMessages } from '../../context/MessageContext';
+import { API_URL } from '../../config';
 
-const API_URL = process.env.REACT_APP_API_URL || 'http://localhost:5000';
 
 function DeleteModal({ user, onConfirm, onCancel }) {
   return (

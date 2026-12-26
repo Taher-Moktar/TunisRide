@@ -1,10 +1,8 @@
 const transporter = require('../config/mailer');
 
-// ═══════════════════════════════════════════════════════════════
 //  BLOCS RÉUTILISABLES
-// ═══════════════════════════════════════════════════════════════
 
-const MAIL_FROM = process.env.MAIL_FROM || 'your_email@gmail.com';
+const MAIL_FROM = process.env.MAIL_FROM || process.env.SMTP_USER;
 const FRONTEND  = process.env.FRONTEND_URL || 'http://localhost:3000';
 
 function emailHeader(tagline = 'Covoiturage en Tunisie') {
@@ -105,9 +103,7 @@ async function sendEmail(to, subject, html) {
   });
 }
 
-// ═══════════════════════════════════════════════════════════════
 //  1. VÉRIFICATION EMAIL
-// ═══════════════════════════════════════════════════════════════
 
 async function sendVerificationEmail(email, nom, token) {
   const url = `${FRONTEND}/verify-email/${token}`;
@@ -144,9 +140,7 @@ async function sendVerificationEmail(email, nom, token) {
   return sendEmail(email, 'TunisRide — Confirmez votre adresse email', buildEmail('Confirmation de votre compte', body));
 }
 
-// ═══════════════════════════════════════════════════════════════
 //  2. RESET MOT DE PASSE
-// ═══════════════════════════════════════════════════════════════
 
 async function sendPasswordResetEmail(email, nom, token) {
   const url = `${FRONTEND}/reset-password/${token}`;
@@ -192,9 +186,7 @@ async function sendPasswordResetEmail(email, nom, token) {
   return sendEmail(email, 'TunisRide — Réinitialisation de votre mot de passe', buildEmail('Sécurité de votre compte', body));
 }
 
-// ═══════════════════════════════════════════════════════════════
-//  3. CONFIRMATION RÉSERVATION — PASSAGER
-// ═══════════════════════════════════════════════════════════════
+//  3. CONFIRMATION RÉSERVATION - PASSAGER
 
 async function sendReservationEmailPassager(passagerEmail, passagerNom, conducteur, trajet, qrCodeBase64) {
   const whatsapp = `https://wa.me/216${conducteur.telephone}?text=${encodeURIComponent(`Bonjour, je suis votre passager sur TunisRide pour le trajet ${trajet.depart} → ${trajet.arrivee}`)}`;
@@ -302,9 +294,7 @@ async function sendReservationEmailPassager(passagerEmail, passagerNom, conducte
   return transporter.sendMail(mailOptions);
 }
 
-// ═══════════════════════════════════════════════════════════════
-//  4. NOTIFICATION RÉSERVATION — CONDUCTEUR
-// ═══════════════════════════════════════════════════════════════
+//  4. NOTIFICATION RÉSERVATION - CONDUCTEUR
 
 async function sendReservationEmailConducteur(conducteurEmail, conducteurNom, passager, trajet) {
   const whatsapp  = `https://wa.me/216${passager.telephone}?text=${encodeURIComponent(`Bonjour ${passager.prenom}, je suis votre conducteur sur TunisRide`)}`;
@@ -377,9 +367,7 @@ async function sendReservationEmailConducteur(conducteurEmail, conducteurNom, pa
   return sendEmail(conducteurEmail, 'TunisRide — Nouveau passager sur votre trajet', buildEmail('Nouvelle r&eacute;servation', body));
 }
 
-// ═══════════════════════════════════════════════════════════════
 //  5. RAPPEL 2H / 30MIN
-// ═══════════════════════════════════════════════════════════════
 
 async function sendRappelEmail(email, nom, trajet, type) {
   const is2h    = type === '2h';
@@ -428,9 +416,7 @@ async function sendRappelEmail(email, nom, trajet, type) {
   return sendEmail(email, subject, buildEmail(urgence + 'Rappel de trajet', body));
 }
 
-// ═══════════════════════════════════════════════════════════════
-//  6. ALERTE SOS — ADMIN
-// ═══════════════════════════════════════════════════════════════
+//  6. ALERTE SOS - ADMIN
 
 async function sendSOSEmailAdmin(user, position, trajet, message, conducteur = null) {
   const mapsLink = position
@@ -539,9 +525,7 @@ async function sendSOSEmailAdmin(user, position, trajet, message, conducteur = n
   return sendEmail(adminEmail, '⚠ TunisRide — ALERTE SOS URGENTE', buildEmail('ALERTE SOS', body));
 }
 
-// ═══════════════════════════════════════════════════════════════
 //  7. PARTAGE DE TRAJET
-// ═══════════════════════════════════════════════════════════════
 
 async function sendPartageTrajetEmail(emailProche, nomProche, reservation, conducteur, trajet, token) {
   const lienSuivi = `${FRONTEND}/partage/${token}`;
@@ -575,9 +559,7 @@ async function sendPartageTrajetEmail(emailProche, nomProche, reservation, condu
   return sendEmail(emailProche, 'TunisRide — Suivi de trajet partagé', buildEmail('Suivi de trajet en temps r&eacute;el', body));
 }
 
-// ═══════════════════════════════════════════════════════════════
 //  8. AVERTISSEMENT CONDUCTEUR (suite à signalement)
-// ═══════════════════════════════════════════════════════════════
 
 async function sendAvertissementConducteurEmail(email, prenom, raison) {
   const raisonLabels = {
@@ -635,9 +617,7 @@ async function sendAvertissementConducteurEmail(email, prenom, raison) {
   return sendEmail(email, 'TunisRide — Avertissement officiel sur votre compte', buildEmail('Avertissement conducteur', body));
 }
 
-// ═══════════════════════════════════════════════════════════════
 //  9. SUSPENSION COMPTE CONDUCTEUR
-// ═══════════════════════════════════════════════════════════════
 
 async function sendSuspensionConducteurEmail(email, prenom) {
   const body = `
@@ -678,9 +658,7 @@ async function sendSuspensionConducteurEmail(email, prenom) {
   return sendEmail(email, 'TunisRide — Votre compte a été suspendu', buildEmail('Suspension de compte', body));
 }
 
-// ═══════════════════════════════════════════════════════════════
 //  10. BLOCAGE DÉFINITIF COMPTE
-// ═══════════════════════════════════════════════════════════════
 
 async function sendBlocageConducteurEmail(email, prenom) {
   const body = `
@@ -721,9 +699,7 @@ async function sendBlocageConducteurEmail(email, prenom) {
   return sendEmail(email, 'TunisRide — Votre compte a été bloqué définitivement', buildEmail('Blocage définitif de compte', body));
 }
 
-// ═══════════════════════════════════════════════════════════════
 //  SUPPRESSION COMPTE
-// ═══════════════════════════════════════════════════════════════
 
 async function sendAccountDeletedEmail(email, prenom) {
   const body = `
@@ -752,9 +728,7 @@ async function sendAccountDeletedEmail(email, prenom) {
   return sendEmail(email, 'TunisRide — Votre compte a été supprimé', buildEmail('Notification de suppression de compte', body));
 }
 
-// ═══════════════════════════════════════════════════════════════
 //  EMAIL RÉSERVATION ACCEPTÉE (passager)
-// ═══════════════════════════════════════════════════════════════
 
 async function sendReservationAcceptedEmail(email, prenom, conducteurInfo, trajetInfo, qrBase64) {
   const whatsapp = conducteurInfo.telephone
@@ -787,9 +761,7 @@ async function sendReservationAcceptedEmail(email, prenom, conducteurInfo, traje
   return sendEmail(email, 'TunisRide — Réservation confirmée !', buildEmail('Votre réservation est confirmée', body));
 }
 
-// ═══════════════════════════════════════════════════════════════
 //  EMAIL RÉSERVATION REFUSÉE (passager)
-// ═══════════════════════════════════════════════════════════════
 
 async function sendReservationRefusedEmail(email, prenom, trajetInfo, raison) {
   const body = `
@@ -813,9 +785,7 @@ async function sendReservationRefusedEmail(email, prenom, trajetInfo, raison) {
   return sendEmail(email, 'TunisRide — Demande de réservation refusée', buildEmail('Réservation non acceptée', body));
 }
 
-// ═══════════════════════════════════════════════════════════════
 //  CODE VÉRIFICATION EMAIL (OTP 6 chiffres)
-// ═══════════════════════════════════════════════════════════════
 
 async function sendCodeVerificationEmail(email, prenom, code) {
   const body = `
@@ -842,9 +812,7 @@ async function sendCodeVerificationEmail(email, prenom, code) {
   return sendEmail(email, 'Votre code de vérification TunisRide', buildEmail('Confirmation de votre compte', body));
 }
 
-// ═══════════════════════════════════════════════════════════════
 //  CODE RESET MOT DE PASSE (OTP 6 chiffres)
-// ═══════════════════════════════════════════════════════════════
 
 async function sendPasswordResetCodeEmail(email, prenom, code) {
   const body = `
@@ -881,8 +849,6 @@ async function sendPasswordResetCodeEmail(email, prenom, code) {
 
   return sendEmail(email, 'TunisRide — Code de réinitialisation', buildEmail('Sécurité de votre compte', body));
 }
-
-// ═══════════════════════════════════════════════════════════════
 
 module.exports = {
   sendEmail,

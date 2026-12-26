@@ -22,7 +22,7 @@ const verifyToken = async (req, res, next) => {
 
     const { statut, suspension_fin, suspension_raison } = rows[0];
 
-    // Bloqué → déconnexion forcée
+    // Bloqué -> déconnexion forcée
     if (statut === 'bloqué') {
       return res.status(401).json({
         message: 'Votre compte a été bloqué. Contactez le support.',
@@ -30,7 +30,7 @@ const verifyToken = async (req, res, next) => {
       });
     }
 
-    // Suspendu → vérifier si la suspension est encore active
+    // Suspendu -> vérifier si la suspension est encore active
     if (statut === 'suspendu') {
       const maintenant = new Date();
       const fin = suspension_fin ? new Date(suspension_fin) : null;
@@ -41,7 +41,7 @@ const verifyToken = async (req, res, next) => {
         return next();
       }
 
-      // Suspension expirée → reset automatique
+      // Suspension expirée -> reset automatique
       await pool.execute(
         "UPDATE users SET statut = 'actif', suspension_fin = NULL, suspension_raison = NULL WHERE id = ?",
         [decoded.id]
@@ -63,7 +63,7 @@ const isAdmin = (req, res, next) => {
   next();
 };
 
-// Conducteur validé ou admin — vérification du rôle uniquement
+// Conducteur validé ou admin - vérification du rôle uniquement
 // La vérification du statut conducteur (DB) est faite dans le controller
 const isConducteurValide = (req, res, next) => {
   const role = req.user?.role;

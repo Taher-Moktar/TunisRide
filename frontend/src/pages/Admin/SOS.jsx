@@ -2,11 +2,11 @@ import React, { useState, useEffect } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
 import { AlertTriangle, CheckCircle, MapPin, Phone, Clock, X, Loader, Car, Shield, User, Users } from 'lucide-react';
 import toast from 'react-hot-toast';
-import { AdminSidebar } from './Dashboard';
+import AdminSidebar from '../../components/admin/AdminSidebar';
 import { useSocket } from '../../context/SocketContext';
 import api from '../../utils/axios';
+import { API_URL } from '../../config';
 
-const API_URL = process.env.REACT_APP_API_URL || 'http://localhost:5000';
 
 const STATUT_CONFIG = {
   actif:    { label: 'Actif',             color: 'bg-red-100 text-red-700 dark:bg-red-900/30 dark:text-red-400',       border: 'border-red-300 dark:border-red-700',     pulse: true },

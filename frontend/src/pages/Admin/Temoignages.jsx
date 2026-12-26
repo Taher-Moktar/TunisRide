@@ -3,9 +3,8 @@ import { motion } from 'framer-motion';
 import { Star, CheckCircle, XCircle, Clock } from 'lucide-react';
 import toast from 'react-hot-toast';
 import api from '../../utils/axios';
-import AdminLayout from './Dashboard';
+import { API_URL } from '../../config';
 
-const API_URL = process.env.REACT_APP_API_URL || 'http://localhost:5000';
 
 function StarDisplay({ note }) {
   return (

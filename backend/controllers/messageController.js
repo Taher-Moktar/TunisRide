@@ -1,7 +1,7 @@
 const pool = require('../config/database');
 const { getIO } = require('../config/socket');
 
-// ─── Helpers ────────────────────────────────────────────────────────────────
+// Helpers
 
 /**
  * Trouve ou crée une conversation entre deux utilisateurs.
@@ -28,7 +28,7 @@ async function findOrCreateConversation(userId, interlocuteurId, trajetId = null
   return { id: result.insertId, created: true };
 }
 
-// ─── Controllers ────────────────────────────────────────────────────────────
+// Controllers
 
 // GET /api/messages/conversations
 async function getConversations(req, res, next) {
@@ -125,7 +125,7 @@ async function getMessages(req, res, next) {
       [conversation_id]
     );
 
-    // Charger du plus récent → inverser pour afficher du plus ancien au plus récent
+    // Charger du plus récent -> inverser pour afficher du plus ancien au plus récent
     const [messages] = await pool.execute(
       `SELECT m.*, u.prenom, u.nom, u.photo_profil
        FROM messages m
@@ -153,7 +153,7 @@ async function getMessages(req, res, next) {
   }
 }
 
-// POST /api/messages/conversation — créer ou trouver une conversation
+// POST /api/messages/conversation - créer ou trouver une conversation
 async function getOrCreateConversation(req, res, next) {
   try {
     const userId = req.user.id;
@@ -172,7 +172,7 @@ async function getOrCreateConversation(req, res, next) {
   }
 }
 
-// POST /api/messages/:conversation_id — envoyer un message
+// POST /api/messages/:conversation_id - envoyer un message
 async function sendMessage(req, res, next) {
   try {
     const userId = req.user.id;
@@ -220,7 +220,7 @@ async function sendMessage(req, res, next) {
 
     console.log(`[Messages] Message envoyé: id=${result.insertId} conv=${conversation_id} de=${userId} vers=${receiverId}`);
 
-    // Socket.io — émettre au destinataire ET dans la room de conversation
+    // Socket.io - émettre au destinataire ET dans la room de conversation
     try {
       const io = getIO();
       const payload = { message, conversation_id: parseInt(conversation_id) };
@@ -264,7 +264,7 @@ async function markAsRead(req, res, next) {
   }
 }
 
-// DELETE /api/messages/:conversation_id — soft delete pour l'utilisateur courant
+// DELETE /api/messages/:conversation_id - soft delete pour l'utilisateur courant
 async function deleteConversation(req, res, next) {
   try {
     const userId = req.user.id;

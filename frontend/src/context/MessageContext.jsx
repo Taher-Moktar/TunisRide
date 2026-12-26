@@ -23,7 +23,7 @@ export const MessageProvider = ({ children }) => {
       const { data } = await api.get('/api/messages/non-lus/count');
       setUnreadCount(parseInt(data.count) || 0);
     } catch (e) {
-      // Silencieux — peut échouer si pas encore migré
+      // Silencieux - peut échouer si pas encore migré
     }
   }, [user]);
 
@@ -32,7 +32,7 @@ export const MessageProvider = ({ children }) => {
     else setUnreadCount(0);
   }, [user, fetchUnreadCount]);
 
-  // Socket — incrémenter badge en temps réel
+  // Socket - incrémenter badge en temps réel
   useEffect(() => {
     if (!socket) return;
     const handler = (data) => {

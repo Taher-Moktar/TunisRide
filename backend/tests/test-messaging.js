@@ -28,7 +28,7 @@ async function run() {
   console.log('  TEST SYSTÈME MESSAGERIE TUNISRIDE');
   console.log('════════════════════════════════════════════\n');
 
-  // ─── 1. CONNEXION DB ────────────────────────────────
+  // 1. CONNEXION DB
   console.log('1️⃣  Connexion base de données');
   try {
     await pool.execute('SELECT 1');
@@ -41,7 +41,7 @@ async function run() {
     process.exit(1);
   }
 
-  // ─── 2. SCHÉMA DB ───────────────────────────────────
+  // 2. SCHÉMA DB
   console.log('\n2️⃣  Schéma base de données');
   const [tables] = await pool.execute('SHOW TABLES');
   const tableNames = tables.map(r => Object.values(r)[0]);
@@ -69,7 +69,7 @@ async function run() {
   assert(notifFields.includes('sender_id'), 'notifications.sender_id existe');
   assert(notifFields.includes('trajet_id'), 'notifications.trajet_id existe');
 
-  // ─── 3. UTILISATEURS TESTS ──────────────────────────
+  // 3. UTILISATEURS TESTS
   console.log('\n3️⃣  Préparation utilisateurs de test');
   const testUserId1 = '11111111-test-0000-0000-000000000001';
   const testUserId2 = '22222222-test-0000-0000-000000000002';
@@ -94,7 +94,7 @@ async function run() {
   `, [testUserId2]);
   console.log(`  ${INFO} Users de test créés`);
 
-  // ─── 4. CRÉATION CONVERSATION ───────────────────────
+  // 4. CRÉATION CONVERSATION
   console.log('\n4️⃣  Création de conversation');
   const user1 = testUserId1 < testUserId2 ? testUserId1 : testUserId2;
   const user2 = testUserId1 < testUserId2 ? testUserId2 : testUserId1;
@@ -127,7 +127,7 @@ async function run() {
     }
   }
 
-  // ─── 5. ENVOI DE MESSAGE ────────────────────────────
+  // 5. ENVOI DE MESSAGE
   console.log('\n5️⃣  Envoi de messages');
   const contenu1 = 'Bonjour, je suis votre passager !';
   const [msg1Result] = await pool.execute(
@@ -143,7 +143,7 @@ async function run() {
   );
   assert(msg2Result.insertId > 0, 'Message 2 inséré (conducteur→passager)');
 
-  // ─── 6. RÉCUPÉRATION MESSAGES ───────────────────────
+  // 6. RÉCUPÉRATION MESSAGES
   console.log('\n6️⃣  Récupération des messages');
   const [msgs] = await pool.execute(
     `SELECT m.*, u.prenom, u.nom FROM messages m
@@ -157,7 +157,7 @@ async function run() {
   assert(msgs[1].contenu === contenu2, 'Contenu message 2 correct');
   assert(msgs[0].prenom === 'Passager', 'Prenom sender message 1 correct');
 
-  // ─── 7. MARQUER COMME LU ────────────────────────────
+  // 7. MARQUER COMME LU
   console.log('\n7️⃣  Marquage messages lus');
   const [beforeLu] = await pool.execute(
     'SELECT COUNT(*) as c FROM messages WHERE conversation_id = ? AND receiver_id = ? AND lu = FALSE',
@@ -175,7 +175,7 @@ async function run() {
   );
   assert(afterLu[0].c === 0, 'Messages marqués comme lus');
 
-  // ─── 8. LISTE CONVERSATIONS ─────────────────────────
+  // 8. LISTE CONVERSATIONS
   console.log('\n8️⃣  Liste des conversations');
   const [convList] = await pool.execute(
     `SELECT c.id,
@@ -196,7 +196,7 @@ async function run() {
   assert(convAvecMessages?.dernier_message === contenu2, `Dernier message correct (attendu: "${contenu2}", trouvé: "${convAvecMessages?.dernier_message}")`);
   assert(parseInt(convAvecMessages?.non_lus) === 1, `1 message non lu pour passager (trouvé: ${convAvecMessages?.non_lus})`);
 
-  // ─── 9. NOTIFICATIONS ───────────────────────────────
+  // 9. NOTIFICATIONS
   console.log('\n9️⃣  Notifications');
   await pool.execute(
     'INSERT INTO notifications (user_id, sender_id, titre, message, type) VALUES (?, ?, ?, ?, ?)',
@@ -220,7 +220,7 @@ async function run() {
   );
   assert(unreadNotifs[0].c >= 1, `Compteur notifications non lues: ${unreadNotifs[0].c}`);
 
-  // ─── 10. COMPTEUR MESSAGES NON LUS ──────────────────
+  // 10. COMPTEUR MESSAGES NON LUS
   console.log('\n🔟  Compteur messages non lus');
   const [unreadMsgs] = await pool.execute(
     'SELECT COUNT(*) as c FROM messages WHERE receiver_id = ? AND lu = FALSE',
@@ -228,7 +228,7 @@ async function run() {
   );
   assert(parseInt(unreadMsgs[0].c) === 1, `1 message non lu pour passager (trouvé: ${unreadMsgs[0].c})`);
 
-  // ─── NETTOYAGE ──────────────────────────────────────
+  // NETTOYAGE
   console.log('\n🧹  Nettoyage données de test...');
   await pool.execute('SET FOREIGN_KEY_CHECKS=0');
   await pool.execute("DELETE FROM messages WHERE conversation_id = ?", [conversationId]);
@@ -238,13 +238,13 @@ async function run() {
   await pool.execute('SET FOREIGN_KEY_CHECKS=1');
   console.log(`  ${PASS} Données de test supprimées`);
 
-  // ─── RÉSUMÉ ─────────────────────────────────────────
+  // RÉSUMÉ
   console.log('\n════════════════════════════════════════════');
   console.log(`  RÉSULTAT: ${passed} réussis / ${failed} échoués`);
   if (failed === 0) {
     console.log('  🎉 TOUS LES TESTS PASSENT !');
   } else {
-    console.log(`  ⚠️  ${failed} test(s) échoué(s) — voir détails ci-dessus`);
+    console.log(`  ⚠️  ${failed} test(s) échoué(s) - voir détails ci-dessus`);
   }
   console.log('════════════════════════════════════════════\n');
 

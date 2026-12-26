@@ -14,14 +14,13 @@ describe('Auth API', () => {
   let accessToken;
 
   describe('POST /api/auth/register', () => {
-    it('devrait créer un compte avec succès', async () => {
+    it('devrait exiger une photo de profil', async () => {
       const res = await request(app)
         .post('/api/auth/register')
         .send(testUser);
 
-      // En attente de vérification email
-      expect(res.status).toBe(201);
-      expect(res.body.message).toContain('Vérifiez votre email');
+      expect(res.status).toBe(400);
+      expect(res.body.message).toContain('Photo de profil obligatoire');
     });
 
     it('devrait rejeter un email déjà utilisé', async () => {
@@ -64,10 +63,11 @@ describe('Auth API', () => {
     });
   });
 
-  describe('GET /api/auth/verify-email/:token', () => {
-    it('devrait retourner 400 pour un token invalide', async () => {
+  describe('POST /api/auth/verify-email', () => {
+    it('devrait retourner 400 pour un code invalide', async () => {
       const res = await request(app)
-        .get('/api/auth/verify-email/invalid-token-123');
+        .post('/api/auth/verify-email')
+        .send({ email: 'admin@tunisride.tn', code: '000000' });
 
       expect(res.status).toBe(400);
     });

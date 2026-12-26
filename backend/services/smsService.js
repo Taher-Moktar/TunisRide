@@ -1,5 +1,5 @@
 /**
- * SMS Service — TunisRide
+ * SMS Service - TunisRide
  * Utilise Twilio si les variables d'environnement sont configurées.
  * Sinon, logue le message (dev/test).
  *
@@ -24,7 +24,7 @@ async function sendSMS(to, message) {
   const from  = process.env.TWILIO_PHONE_NUMBER;
 
   if (!twilio || !sid || !token || !from) {
-    console.log('[SMS] Service non configuré — message simulé :');
+    console.log('[SMS] Service non configuré - message simulé :');
     console.log(`  → To: ${to}`);
     console.log(`  → Message: ${message}`);
     return { simulated: true };

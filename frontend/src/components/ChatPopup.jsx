@@ -5,8 +5,7 @@ import { useMessages } from '../context/MessageContext';
 import { useSocket } from '../context/SocketContext';
 import { useAuth } from '../context/AuthContext';
 import api from '../utils/axios';
-
-const API_URL = process.env.REACT_APP_API_URL || 'http://localhost:5000';
+import { API_URL } from '../config';
 
 function Avatar({ user, size = 'sm' }) {
   const sz = size === 'sm' ? 'w-7 h-7 text-xs' : 'w-9 h-9 text-sm';
@@ -65,7 +64,7 @@ export default function ChatPopup() {
     loadMessages(activeConversationId);
   }, [popupOpen, activeConversationId]); // eslint-disable-line
 
-  // Socket.io — s'abonner à la conversation
+  // Socket.io - s'abonner à la conversation
   useEffect(() => {
     if (!socket || !activeConversationId) return;
 

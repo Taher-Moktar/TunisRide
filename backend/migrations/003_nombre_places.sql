@@ -1,4 +1,4 @@
--- Migration 003 — Nombre de places par réservation + raison refus + reservation_id dans notifications
+-- Migration 003 - Nombre de places par réservation + raison refus + reservation_id dans notifications
 -- Compatible MySQL 5.7+ (pas de IF NOT EXISTS sur ADD COLUMN pour MySQL < 8.0)
 -- Exécuter après 002_improvements.sql
 

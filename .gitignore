@@ -1,4 +1,4 @@
-﻿node_modules/
+node_modules/
 build/
 dist/
 .env
@@ -6,3 +6,21 @@ dist/
 uploads/
 hash_admin.txt
 *.log
+
+# Secrets et fichiers locaux
+.env.*
+!.env.example
+*.pem
+*.key
+
+# Bases et dumps
+*.sqlite
+*.db
+dump*.sql
+
+# IDE / OS
+.vscode/
+.idea/
+.DS_Store
+Thumbs.db
+coverage/

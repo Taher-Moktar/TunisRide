@@ -6,9 +6,10 @@ import {
 } from 'lucide-react';
 import toast from 'react-hot-toast';
 import api from '../../utils/axios';
-import { AdminSidebar } from './Dashboard';
+import AdminSidebar from '../../components/admin/AdminSidebar';
+import { API_URL } from '../../config';
 
-// ─── Compte à rebours ──────────────────────────────────────────────────────────
+// Compte à rebours
 function Countdown({ fin }) {
   const [reste, setReste] = useState('');
 
@@ -37,7 +38,7 @@ function Countdown({ fin }) {
   );
 }
 
-// ─── Modal de confirmation ─────────────────────────────────────────────────────
+// Modal de confirmation
 function ConfirmModal({ user, action, onConfirm, onClose }) {
   const [loading, setLoading] = useState(false);
   const isLever = action === 'lever';
@@ -108,7 +109,7 @@ function ConfirmModal({ user, action, onConfirm, onClose }) {
   );
 }
 
-// ─── Carte conducteur suspendu ─────────────────────────────────────────────────
+// Carte conducteur suspendu
 function CarteSuspendu({ user, onAction }) {
   const dateDebut = new Date(user.created_at).toLocaleDateString('fr-FR', { day: '2-digit', month: 'short', year: 'numeric' });
 
@@ -123,7 +124,7 @@ function CarteSuspendu({ user, onAction }) {
       {/* Avatar */}
       <div className="relative flex-shrink-0">
         {user.photo_profil
-          ? <img src={`http://localhost:5000/uploads/profiles/${user.photo_profil}`} alt=""
+          ? <img src={`${API_URL}/uploads/profiles/${user.photo_profil}`} alt=""
               className="w-12 h-12 rounded-full object-cover" />
           : <div className="w-12 h-12 rounded-full bg-amber-100 dark:bg-amber-900/30 flex items-center justify-center">
               <User className="w-6 h-6 text-amber-600" />
@@ -166,7 +167,7 @@ function CarteSuspendu({ user, onAction }) {
   );
 }
 
-// ─── Carte conducteur bloqué ───────────────────────────────────────────────────
+// Carte conducteur bloqué
 function CarteBloque({ user, onAction }) {
   return (
     <motion.div
@@ -179,7 +180,7 @@ function CarteBloque({ user, onAction }) {
       {/* Avatar */}
       <div className="relative flex-shrink-0">
         {user.photo_profil
-          ? <img src={`http://localhost:5000/uploads/profiles/${user.photo_profil}`} alt=""
+          ? <img src={`${API_URL}/uploads/profiles/${user.photo_profil}`} alt=""
               className="w-12 h-12 rounded-full object-cover grayscale" />
           : <div className="w-12 h-12 rounded-full bg-red-100 dark:bg-red-900/30 flex items-center justify-center">
               <Ban className="w-6 h-6 text-red-600" />
@@ -211,7 +212,7 @@ function CarteBloque({ user, onAction }) {
   );
 }
 
-// ─── Page principale ───────────────────────────────────────────────────────────
+// Page principale
 export default function ConducteursSuspendus() {
   const [data, setData] = useState({ suspendus: [], bloques: [] });
   const [loading, setLoading] = useState(true);

@@ -6,8 +6,8 @@ import {
 } from 'lucide-react';
 import toast from 'react-hot-toast';
 import api from '../utils/axios';
+import { API_URL } from '../config';
 
-const API_URL = process.env.REACT_APP_API_URL || 'http://localhost:5000';
 
 const RAISON_LABELS = {
   dangereux:      'Conduite dangereuse',

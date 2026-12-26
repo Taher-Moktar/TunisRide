@@ -1,114 +1,26 @@
-import React, { useState, useEffect, useRef } from 'react';
+import { useState, useEffect } from 'react';
 import { useNavigate, Link } from 'react-router-dom';
-import { motion, useScroll, useTransform, useInView } from 'framer-motion';
+import { motion, useScroll, useTransform } from 'framer-motion';
 import {
-  Search, ArrowRight, Star, Shield, Clock, Users,
-  MapPin, CheckCircle, Car, ChevronRight, Zap, Award
+  Search,
+  ArrowRight,
+  Star,
+  Shield,
+  Clock,
+  MapPin,
+  CheckCircle,
+  Car,
+  ChevronRight,
+  Zap,
+  Award
 } from 'lucide-react';
 import api from '../utils/axios';
+import { API_URL } from '../config';
+import Marquee from '../components/home/Marquee';
+import AnimatedStat from '../components/home/AnimatedStat';
+import StepCard from '../components/home/StepCard';
 
-// ─── Hook compteur animé ──────────────────────────────────────
-function useCountUp(target, duration = 2200) {
-  const [count, setCount] = useState(0);
-  const ref = useRef(null);
-  const inView = useInView(ref, { once: true, margin: '-80px' });
-  const started = useRef(false);
-
-  useEffect(() => {
-    if (!inView || started.current || target === 0) return;
-    started.current = true;
-    const startTime = performance.now();
-
-    const tick = (now) => {
-      const elapsed  = now - startTime;
-      const progress = Math.min(elapsed / duration, 1);
-      const eased    = 1 - Math.pow(1 - progress, 3);
-      setCount(Math.floor(eased * target));
-      if (progress < 1) requestAnimationFrame(tick);
-      else setCount(target);
-    };
-    requestAnimationFrame(tick);
-  }, [inView, target, duration]);
-
-  return [count, ref];
-}
-
-// ─── Compteur affiché ─────────────────────────────────────────
-function AnimatedStat({ target, suffix = '', label }) {
-  const [count, ref] = useCountUp(target);
-  return (
-    <div ref={ref} className="text-center">
-      <div className="text-4xl sm:text-5xl font-black text-[#1A2E4A] dark:text-white tabular-nums">
-        {count.toLocaleString('fr-TN')}{suffix}
-      </div>
-      <div className="text-gray-500 dark:text-gray-400 text-sm font-medium mt-2">{label}</div>
-    </div>
-  );
-}
-
-// ─── Marquee villes ───────────────────────────────────────────
-const VILLES = [
-  'Tunis','Sfax','Sousse','Bizerte','Nabeul','Kairouan','Gabès','Monastir',
-  'Mahdia','Béja','Jendouba','Siliana','Le Kef','Kasserine','Sidi Bouzid',
-  'Gafsa','Tozeur','Kébili','Médenine','Tataouine','Zaghouan','Ariana','Ben Arous','Manouba'
-];
-
-function Marquee() {
-  const items = [...VILLES, ...VILLES];
-  return (
-    <div className="overflow-hidden py-3 bg-[#1A2E4A]/5 dark:bg-white/5">
-      <style>{`
-        @keyframes marqueeScroll {
-          from { transform: translateX(0); }
-          to   { transform: translateX(-50%); }
-        }
-        .marquee-track {
-          display: inline-block;
-          white-space: nowrap;
-          animation: marqueeScroll 40s linear infinite;
-        }
-        .marquee-track:hover { animation-play-state: paused; }
-      `}</style>
-      <div className="marquee-track">
-        {items.map((v, i) => (
-          <span key={i} className="inline-flex items-center gap-1.5 mx-4 text-sm font-semibold text-[#1A2E4A] dark:text-gray-300 opacity-70">
-            <MapPin className="w-3 h-3 text-[#00B894]" />
-            {v}
-          </span>
-        ))}
-      </div>
-    </div>
-  );
-}
-
-// ─── Card "Comment ça marche" avec animation scroll ───────────
-function StepCard({ step, title, desc, color, index }) {
-  const ref = useRef(null);
-  const inView = useInView(ref, { once: true, margin: '-60px' });
-
-  return (
-    <motion.div
-      ref={ref}
-      initial={{ opacity: 0, y: 40 }}
-      animate={inView ? { opacity: 1, y: 0 } : {}}
-      transition={{ duration: 0.6, delay: index * 0.18, ease: 'easeOut' }}
-      className="text-center group"
-    >
-      <div
-        className="w-16 h-16 rounded-2xl flex items-center justify-center text-2xl font-black text-white mx-auto mb-5 shadow-lg group-hover:scale-110 transition-transform duration-300"
-        style={{ background: color }}
-      >
-        {step}
-      </div>
-      <h3 className="font-bold text-[#1A2E4A] dark:text-white text-lg mb-2">{title}</h3>
-      <p className="text-gray-500 dark:text-gray-400 text-sm leading-relaxed max-w-xs mx-auto">{desc}</p>
-    </motion.div>
-  );
-}
-
-// ═══════════════════════════════════════════════════════════════
 //  PAGE HOME
-// ═══════════════════════════════════════════════════════════════
 
 export default function Home() {
   const navigate     = useNavigate();
@@ -441,7 +353,7 @@ export default function Home() {
                 <div className="flex items-center gap-2">
                   <div className="w-8 h-8 rounded-full bg-[#1A2E4A] flex items-center justify-center overflow-hidden">
                     {t.photo_profil
-                      ? <img src={`${process.env.REACT_APP_API_URL || 'http://localhost:5000'}/uploads/profiles/${t.photo_profil}`} alt="" className="w-8 h-8 object-cover" />
+                      ? <img src={`${API_URL}/uploads/profiles/${t.photo_profil}`} alt="" className="w-8 h-8 object-cover" />
                       : <span className="text-white text-xs font-bold">{t.prenom?.[0]}{t.nom?.[0]}</span>
                     }
                   </div>

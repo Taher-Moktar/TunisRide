@@ -2,9 +2,12 @@ require('dotenv').config();
 const bcrypt = require('bcryptjs');
 const pool = require('./config/database');
 
-// ═══════════════════════════════════════════════════════════════
+if (process.env.NODE_ENV === 'production') {
+  console.error('seed.js est réservé au développement local.');
+  process.exit(1);
+}
+
 //  HELPERS
-// ═══════════════════════════════════════════════════════════════
 
 const ADMIN_ID = '00000000-0000-0000-0000-000000000001';
 
@@ -19,9 +22,7 @@ const d = (offset) => {
   return date.toISOString().split('T')[0];
 };
 
-// ═══════════════════════════════════════════════════════════════
-//  DONNÉES — UTILISATEURS
-// ═══════════════════════════════════════════════════════════════
+//  DONNÉES - UTILISATEURS
 
 const PASSAGERS = [
   { id: uid(1,1),  nom:'Ben Ali',   prenom:'Mohamed', email:'mohamed.benali@test.tn',   tel:'21300001', cin:'12345671', dob:'1990-03-15', pts:50,  niv:'bronze' },
@@ -85,9 +86,7 @@ const BLOQUES = [
   { id:uid(5,2), nom:'Karray', prenom:'Sawsen', email:'sawsen.karray@test.tn', tel:'22300032', cin:'56789012', dob:'1993-06-18' },
 ];
 
-// ═══════════════════════════════════════════════════════════════
-//  DONNÉES — TRAJETS (20)
-// ═══════════════════════════════════════════════════════════════
+//  DONNÉES - TRAJETS (20)
 
 // Tous les IDs conducteurs dans l'ordre (index 0-11)
 const COND_IDS = [
@@ -97,37 +96,35 @@ const COND_IDS = [
 
 // Gouvernorats: 1=Tunis, 5=Nabeul, 7=Bizerte, 12=Sousse, 15=Sfax
 const TRAJETS = [
-  // ── Sfax → Tunis (5) ───────────────────────────────────────
+  // Sfax -> Tunis (5)
   { id:uid(6,1),  cidx:0,  dep:15, arr:1,  date:d(-5), h:'06:00', dispo:2, total:4, prix:25.0, statut:'terminé',  desc:'Depart gare de Sfax, trajet direct autoroute A1' },
   { id:uid(6,2),  cidx:2,  dep:15, arr:1,  date:d(-3), h:'07:30', dispo:2, total:4, prix:22.0, statut:'terminé',  desc:'Clio climatisee, halte Msaken possible sur demande' },
   { id:uid(6,3),  cidx:6,  dep:15, arr:1,  date:d(0),  h:'08:00', dispo:2, total:5, prix:25.0, statut:'en_cours', desc:'Logan 5 places, trajet en cours vers Tunis' },
   { id:uid(6,4),  cidx:8,  dep:15, arr:1,  date:d(1),  h:'06:30', dispo:3, total:4, prix:23.0, statut:'planifié', desc:'Depart matinal, ideal pour RDV a Tunis' },
   { id:uid(6,5),  cidx:9,  dep:15, arr:1,  date:d(2),  h:'08:00', dispo:4, total:4, prix:28.0, statut:'planifié', desc:'Punto 2017, clim, musique, non-fumeur' },
-  // ── Tunis → Sfax (4) ───────────────────────────────────────
+  // Tunis -> Sfax (4)
   { id:uid(6,6),  cidx:0,  dep:1,  arr:15, date:d(-6), h:'14:00', dispo:3, total:4, prix:25.0, statut:'terminé',  desc:'Retour vers Sfax apres-midi, voiture confortable' },
   { id:uid(6,7),  cidx:1,  dep:1,  arr:15, date:d(1),  h:'15:00', dispo:3, total:4, prix:24.0, statut:'planifié', desc:'Golf 2021, clim, trajet rapide sans arret' },
   { id:uid(6,8),  cidx:2,  dep:1,  arr:15, date:d(2),  h:'16:00', dispo:4, total:4, prix:25.0, statut:'planifié', desc:'Clio Blanche, depart Bab Saadoun, direct' },
   { id:uid(6,9),  cidx:3,  dep:1,  arr:15, date:d(3),  h:'07:00', dispo:2, total:4, prix:22.0, statut:'planifié', desc:'Depart matinal Tunis-Sfax, 208 Rouge confortable' },
-  // ── Sousse → Tunis (3) ─────────────────────────────────────
+  // Sousse -> Tunis (3)
   { id:uid(6,10), cidx:3,  dep:12, arr:1,  date:d(-4), h:'08:00', dispo:2, total:4, prix:18.0, statut:'terminé',  desc:'208 Rouge, trajet Sousse-Tunis sans arret' },
   { id:uid(6,11), cidx:4,  dep:12, arr:1,  date:d(1),  h:'09:00', dispo:3, total:4, prix:16.0, statut:'planifié', desc:'i20 Noire, ponctuel et confortable' },
   { id:uid(6,12), cidx:5,  dep:12, arr:1,  date:d(3),  h:'08:30', dispo:4, total:4, prix:17.0, statut:'planifié', desc:'4 places disponibles, reservez vite !' },
-  // ── Sfax → Sousse (3) ──────────────────────────────────────
+  // Sfax -> Sousse (3)
   { id:uid(6,13), cidx:4,  dep:15, arr:12, date:d(-2), h:'09:00', dispo:2, total:3, prix:13.0, statut:'terminé',  desc:'Petit trajet Sfax-Sousse, 3 places maximum' },
   { id:uid(6,14), cidx:6,  dep:15, arr:12, date:d(2),  h:'10:00', dispo:2, total:3, prix:12.0, statut:'planifié', desc:'Logan depuis Sfax centre, 3 places' },
   { id:uid(6,15), cidx:7,  dep:15, arr:12, date:d(4),  h:'11:00', dispo:3, total:4, prix:14.0, statut:'planifié', desc:'C3 2022, grand confort, 4 places' },
-  // ── Tunis → Nabeul (2) ─────────────────────────────────────
+  // Tunis -> Nabeul (2)
   { id:uid(6,16), cidx:1,  dep:1,  arr:5,  date:d(1),  h:'11:00', dispo:3, total:4, prix:12.0, statut:'planifié', desc:'Direction cap Bon, depart Bardo' },
   { id:uid(6,17), cidx:8,  dep:1,  arr:5,  date:d(4),  h:'10:00', dispo:4, total:4, prix:10.0, statut:'planifié', desc:'Bon prix pour Nabeul, Focus Noire' },
-  // ── Bizerte → Tunis (3) ────────────────────────────────────
+  // Bizerte -> Tunis (3)
   { id:uid(6,18), cidx:5,  dep:7,  arr:1,  date:d(-1), h:'07:00', dispo:2, total:4, prix:15.0, statut:'terminé',  desc:'Picanto Blanche, depart Bizerte centre' },
   { id:uid(6,19), cidx:10, dep:7,  arr:1,  date:d(0),  h:'09:00', dispo:1, total:4, prix:15.0, statut:'en_cours', desc:'Polo Noire, trajet en cours, 1 place restante' },
   { id:uid(6,20), cidx:11, dep:7,  arr:1,  date:d(2),  h:'08:00', dispo:4, total:4, prix:14.0, statut:'planifié', desc:'Accent Blanche, 4 places disponibles' },
 ];
 
-// ═══════════════════════════════════════════════════════════════
-//  DONNÉES — RÉSERVATIONS (18)
-// ═══════════════════════════════════════════════════════════════
+//  DONNÉES - RÉSERVATIONS (18)
 
 // tidx = index TRAJETS (0-based) | pidx = index PASSAGERS (0-based)
 const RESERVATIONS = [
@@ -154,12 +151,10 @@ const RESERVATIONS = [
   { id:uid(7,18), tidx:10, pidx:5,  statut:'annulé',  qr:'SEED-QR-018' }, // T11 planifié: Bouazizi annulé
 ];
 
-// ═══════════════════════════════════════════════════════════════
-//  DONNÉES — ÉVALUATIONS (20)
+//  DONNÉES - ÉVALUATIONS (20)
 //  UNIQUE KEY: (trajet_id, evaluateur_id, type)
-//  → un passager évalue le conducteur UNE fois par trajet
-//  → le conducteur évalue UN passager par trajet
-// ═══════════════════════════════════════════════════════════════
+//  -> un passager évalue le conducteur UNE fois par trajet
+//  -> le conducteur évalue UN passager par trajet
 
 // Alias lisibles
 const P = PASSAGERS;
@@ -205,9 +200,7 @@ const EVALUATIONS = [
   { tidx:18, eid:LD[0].id, evid:P[12].id, note:4, type:'passager',   comment:'Passagere sympa et ponctuelle. مزيان برشا !' },
 ];
 
-// ═══════════════════════════════════════════════════════════════
-//  DONNÉES — SIGNALEMENTS (5)
-// ═══════════════════════════════════════════════════════════════
+//  DONNÉES - SIGNALEMENTS (5)
 
 const SIGNALEMENTS = [
   // 3 en attente
@@ -219,9 +212,7 @@ const SIGNALEMENTS = [
   { reporter_id:P[7].id,  reported_id:BLOQUES[1].id, trajet_id:null,   raison:'irresponsable', desc:'A annule le trajet 10 minutes avant le depart sans prevenir les passagers confirmes.', statut:'traité' },
 ];
 
-// ═══════════════════════════════════════════════════════════════
-//  DONNÉES — NOTIFICATIONS (10 non lues)
-// ═══════════════════════════════════════════════════════════════
+//  DONNÉES - NOTIFICATIONS (10 non lues)
 
 const NOTIFICATIONS = [
   { user_id:P[0].id,   titre:'Reservation confirmee',      message:'Votre reservation pour Sfax - Tunis est confirmee. Retrouvez le conducteur a la gare de Sfax. Bon voyage !', type:'reservation' },
@@ -236,9 +227,7 @@ const NOTIFICATIONS = [
   { user_id:ADMIN_ID,  titre:'Alerte SOS',                 message:'Nouvelle alerte SOS recue de Anis Hamrouni sur l autoroute A1 pres de Sfax. Intervention requise.', type:'sos' },
 ];
 
-// ═══════════════════════════════════════════════════════════════
-//  DONNÉES — HISTORIQUE POINTS
-// ═══════════════════════════════════════════════════════════════
+//  DONNÉES - HISTORIQUE POINTS
 
 // Génère des entrées réalistes basées sur les points de chaque utilisateur
 function buildHistorique(userId, totalPts, role) {
@@ -265,9 +254,7 @@ function buildHistorique(userId, totalPts, role) {
   return entries;
 }
 
-// ═══════════════════════════════════════════════════════════════
 //  FONCTIONS UTILITAIRES
-// ═══════════════════════════════════════════════════════════════
 
 async function insertUser(conn, u, role, statut, hash) {
   await conn.execute(
@@ -291,9 +278,7 @@ async function insertConducteur(conn, u, statut, verified) {
   );
 }
 
-// ═══════════════════════════════════════════════════════════════
 //  SEED PRINCIPAL
-// ═══════════════════════════════════════════════════════════════
 
 async function seed() {
   console.log('\n=== SEED TUNISRIDE ===\n');
@@ -307,7 +292,7 @@ async function seed() {
     const hash     = await bcrypt.hash('Test@1234', 12);
     const hashAdmin = await bcrypt.hash('Admin@1234', 12);
 
-    // ─── 1. ADMIN ────────────────────────────────────────────
+    // 1. ADMIN
     console.log('[1/10] Admin...');
     await conn.execute(
       `INSERT INTO users (id, nom, prenom, email, mot_de_passe, role, statut, email_verifie)
@@ -316,14 +301,14 @@ async function seed() {
       [ADMIN_ID, hashAdmin]
     );
 
-    // ─── 2. PASSAGERS (15) ───────────────────────────────────
+    // 2. PASSAGERS (15)
     console.log('[2/10] Passagers (15)...');
     for (const p of PASSAGERS) {
       await insertUser(conn, p, 'passager', 'actif', hash);
     }
     counts.passagers = PASSAGERS.length;
 
-    // ─── 3. CONDUCTEURS VÉRIFIÉS (10) ────────────────────────
+    // 3. CONDUCTEURS VÉRIFIÉS (10)
     console.log('[3/10] Conducteurs verifies (10)...');
     for (const c of CONDUCTEURS_VER) {
       await insertUser(conn, c, 'conducteur', 'actif', hash);
@@ -331,7 +316,7 @@ async function seed() {
     }
     counts.conducteurs_ver = CONDUCTEURS_VER.length;
 
-    // ─── 4. CONDUCTEURS EN ATTENTE (3) ───────────────────────
+    // 4. CONDUCTEURS EN ATTENTE (3)
     console.log('[4/10] Conducteurs en attente (3)...');
     for (const c of CONDUCTEURS_ATT) {
       await insertUser(conn, c, 'conducteur', 'actif', hash);
@@ -339,7 +324,7 @@ async function seed() {
     }
     counts.conducteurs_att = CONDUCTEURS_ATT.length;
 
-    // ─── 5. UTILISATEURS LES_DEUX (2) ────────────────────────
+    // 5. UTILISATEURS LES_DEUX (2)
     console.log('[5/10] Utilisateurs les_deux (2)...');
     for (const u of LES_DEUX) {
       await insertUser(conn, u, 'les_deux', 'actif', hash);
@@ -347,7 +332,7 @@ async function seed() {
     }
     counts.les_deux = LES_DEUX.length;
 
-    // ─── 6. UTILISATEURS BLOQUÉS (2) ─────────────────────────
+    // 6. UTILISATEURS BLOQUÉS (2)
     console.log('[6/10] Utilisateurs bloques (2)...');
     for (const u of BLOQUES) {
       await conn.execute(
@@ -360,7 +345,7 @@ async function seed() {
     }
     counts.bloques = BLOQUES.length;
 
-    // ─── 7. TRAJETS (20) ─────────────────────────────────────
+    // 7. TRAJETS (20)
     console.log('[7/10] Trajets (20)...');
     for (const t of TRAJETS) {
       await conn.execute(
@@ -373,7 +358,7 @@ async function seed() {
     }
     counts.trajets = TRAJETS.length;
 
-    // ─── 8. RÉSERVATIONS (18) ────────────────────────────────
+    // 8. RÉSERVATIONS (18)
     console.log('[8/10] Reservations (18)...');
     for (const r of RESERVATIONS) {
       await conn.execute(
@@ -386,7 +371,7 @@ async function seed() {
     counts.reservations_conf = RESERVATIONS.filter(r => r.statut !== 'annulé').length;
     counts.reservations_ann  = RESERVATIONS.filter(r => r.statut === 'annulé').length;
 
-    // ─── 9. ÉVALUATIONS (20) ─────────────────────────────────
+    // 9. ÉVALUATIONS (20)
     console.log('[9/10] Evaluations (20)...');
     for (const e of EVALUATIONS) {
       await conn.execute(
@@ -409,7 +394,7 @@ async function seed() {
       SET c.note_moyenne = avg_data.avg_note
     `);
 
-    // ─── 10. SIGNALEMENTS, NOTIFICATIONS, POINTS ─────────────
+    // 10. SIGNALEMENTS, NOTIFICATIONS, POINTS
     console.log('[10/10] Signalements, notifications, points...');
 
     // Signalements (5)
@@ -442,7 +427,7 @@ async function seed() {
     }
     counts.notifications = NOTIFICATIONS.length;
 
-    // Points historique — passagers
+    // Points historique - passagers
     for (const p of PASSAGERS.filter(u => u.pts > 0)) {
       for (const h of buildHistorique(p.id, p.pts, 'passager')) {
         await conn.execute(
@@ -451,7 +436,7 @@ async function seed() {
         );
       }
     }
-    // Points historique — conducteurs vérifiés
+    // Points historique - conducteurs vérifiés
     for (const c of CONDUCTEURS_VER) {
       for (const h of buildHistorique(c.id, c.pts, 'conducteur')) {
         await conn.execute(
@@ -460,7 +445,7 @@ async function seed() {
         );
       }
     }
-    // Points historique — les_deux
+    // Points historique - les_deux
     for (const u of LES_DEUX) {
       for (const h of buildHistorique(u.id, u.pts, 'conducteur')) {
         await conn.execute(
@@ -472,7 +457,7 @@ async function seed() {
 
     await conn.commit();
 
-    // ─── RÉSUMÉ FINAL ─────────────────────────────────────────
+    // RÉSUMÉ FINAL
     printSummary(counts);
 
   } catch (err) {

@@ -1,104 +1,88 @@
-# TunisRide - Plateforme de Covoiturage Tunisie
+# TunisRide
 
-Stack : React 18 + Node.js/Express + MySQL + Socket.io
+Plateforme de covoiturage pour la Tunisie. C'est mon projet de fin d'année (PFA) à l'ENET'Com Sfax, soutenu en avril 2026.
 
-## Prérequis
+Un conducteur publie un trajet, les passagers réservent leurs places, et tout se met à jour en direct : places restantes, notifications, chat entre passager et conducteur. Il y a aussi un bouton SOS avec la position GPS, la vérification des documents des conducteurs par un admin, un programme de fidélité et un petit chatbot. Le site est en français, anglais et arabe.
 
-- Node.js >= 18
-- MySQL >= 8.0
-- npm >= 9
+Stack : React 18, Tailwind, Node.js/Express, MySQL, Socket.io, Leaflet (OpenStreetMap), JWT + Google OAuth.
 
-## Installation
-
-### 1. Base de données MySQL
+## Lancer avec Docker
 
 ```bash
-mysql -u root -p -e "CREATE DATABASE tunisride CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci;"
-mysql -u root -p tunisride < backend/database.sql
+cp backend/.env.example backend/.env
+docker compose up --build
 ```
 
-### 2. Backend
+Le front est sur http://localhost:3000 et l'API sur http://localhost:5000. La base est créée au premier lancement avec le schéma et les migrations.
+
+Pour avoir des données de test : mettre `NODE_ENV=development` dans `backend/.env` puis `docker compose exec backend node seed.js`.
+
+## Lancer sans Docker
+
+Il faut Node.js 18+ et MySQL (j'ai utilisé XAMPP).
+
+```bash
+mysql -u root -p < backend/database.sql
+```
+
+Ensuite les migrations 003 à 008, voir [backend/migrations/README.md](backend/migrations/README.md).
 
 ```bash
 cd backend
-cp .env.example .env   # puis éditer .env
+cp .env.example .env
 npm install
 npm run dev
 ```
 
-### 3. Frontend
-
 ```bash
 cd frontend
+cp .env.example .env
 npm install
 npm start
 ```
 
-## Configuration backend/.env
+Sur Windows, `start.bat` lance tout d'un coup.
 
-| Variable | Description |
+## Variables du .env
+
+| Variable | Rôle |
 |---|---|
-| `DB_HOST` | Hôte MySQL (défaut: localhost) |
-| `DB_USER` | Utilisateur MySQL |
-| `DB_PASSWORD` | Mot de passe MySQL |
-| `DB_NAME` | Nom de la base (défaut: tunisride) |
-| `JWT_SECRET` | Secret JWT access token (≥32 chars) |
-| `JWT_REFRESH_SECRET` | Secret JWT refresh token (≥32 chars) |
-| `SMTP_HOST` | Serveur SMTP (ex: smtp.gmail.com) |
-| `SMTP_PORT` | Port SMTP (ex: 587) |
-| `SMTP_USER` | Email expéditeur |
-| `SMTP_PASS` | Mot de passe app Gmail |
-| `ADMIN_EMAIL` | Email admin pour alertes SOS |
-| `FRONTEND_URL` | URL frontend (défaut: http://localhost:3000) |
+| `DB_HOST`, `DB_USER`, `DB_PASSWORD`, `DB_NAME` | connexion MySQL |
+| `JWT_SECRET`, `JWT_REFRESH_SECRET` | secrets des tokens (32 caractères minimum) |
+| `SMTP_HOST`, `SMTP_PORT`, `SMTP_USER`, `SMTP_PASS` | envoi des mails (mot de passe d'application Gmail) |
+| `ADMIN_EMAIL` | reçoit les alertes SOS |
+| `ADMIN_DEFAULT_PASSWORD` | mot de passe du compte admin créé par `reset-admin.js` |
+| `FRONTEND_URL` | par défaut http://localhost:3000 |
+| `GOOGLE_CLIENT_ID`, `GOOGLE_CLIENT_SECRET` | optionnel, pour la connexion Google |
 
-## Données de test
+## Données et compte de test
 
-```bash
-cd backend
-node seed.js
-```
+`node seed.js` (dans `backend/`) ajoute 5 passagers, 3 conducteurs validés et 6 trajets. Il refuse de tourner si `NODE_ENV=production`.
 
-Crée 5 passagers + 3 conducteurs validés + 6 trajets futurs.
+Compte admin de test : `admin@tunisride.tn` / `Admin@1234`. En vrai déploiement, le compte admin est créé avec `node reset-admin.js` et le mot de passe du `.env`.
 
-## Compte Admin
-
-- Email : `admin@tunisride.tn`
-- Mot de passe : `Admin@1234`
-
-## Tests automatisés
+## Tests
 
 ```bash
 cd backend
 npm test
 ```
 
-> Requiert une connexion MySQL active.
+Les tests ont besoin d'une base MySQL qui tourne. Ils sont aussi lancés par GitHub Actions à chaque push.
 
-## URLs
-
-| Service | URL |
-|---|---|
-| Frontend | http://localhost:3000 |
-| Backend API | http://localhost:5000 |
-| Health check | http://localhost:5000/api/health |
-| Admin | http://localhost:3000/admin |
-
-## Architecture
+## Organisation du code
 
 ```
-TunisRide/
-├── backend/
-│   ├── controllers/     # Logique métier (MVC)
-│   ├── routes/          # Définition des endpoints
-│   ├── middleware/      # Auth, rate limit, upload, erreurs
-│   ├── services/        # Email, QR, PDF, fidélité, cron
-│   ├── config/          # Database, Socket.io
-│   ├── utils/           # Constants, helpers
-│   └── tests/           # Jest tests
-└── frontend/
-    ├── src/
-    │   ├── pages/       # Home, Trajets, Profil, Chat, Admin/
-    │   ├── components/  # Navbar, Footer, SOSButton
-    │   └── context/     # Auth, Socket, Theme
-    └── build/           # Production build (prêt au déploiement)
+backend/
+  controllers/   logique métier (admin/ découpé par partie)
+  routes/
+  middleware/    auth, rate limit, upload, erreurs
+  services/      mails, QR code, PDF, fidélité, tâches cron
+  config/        base de données, socket.io
+  tests/
+frontend/src/
+  pages/
+  components/
+  context/       auth, socket, thème
+  config.js      URL de l'API
 ```

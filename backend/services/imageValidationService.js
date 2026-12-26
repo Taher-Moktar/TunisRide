@@ -23,7 +23,7 @@ const CONFIG = {
  */
 async function computeBlurScore(filePath) {
   try {
-    // Convolution laplacien : accentue les bords — faible variance = flou
+    // Convolution laplacien : accentue les bords - faible variance = flou
     const { data, info } = await sharp(filePath)
       .greyscale()
       .resize({ width: 256, fit: 'inside' })
@@ -49,7 +49,7 @@ async function computeBlurScore(filePath) {
 async function validateImage(filePath, type = 'generic') {
   const errors = [];
 
-  // ─── Existence & taille fichier ───────────────────────────────
+  // Existence & taille fichier
   try {
     const stat = fs.statSync(filePath);
     if (stat.size < CONFIG.MIN_SIZE_BYTES) {
@@ -63,7 +63,7 @@ async function validateImage(filePath, type = 'generic') {
     return { valid: false, errors };
   }
 
-  // ─── Métadonnées sharp ─────────────────────────────────────────
+  // Métadonnées sharp
   let metadata;
   try {
     metadata = await sharp(filePath).metadata();
@@ -77,7 +77,7 @@ async function validateImage(filePath, type = 'generic') {
     return { valid: false, errors };
   }
 
-  // ─── Résolution minimale selon le type ────────────────────────
+  // Résolution minimale selon le type
   const minW = type === 'selfie' ? CONFIG.SELFIE_MIN_WIDTH
              : type === 'permis' ? CONFIG.PERMIS_MIN_WIDTH
              : CONFIG.MIN_WIDTH;
@@ -89,12 +89,12 @@ async function validateImage(filePath, type = 'generic') {
     errors.push(`Résolution insuffisante (${metadata.width}×${metadata.height}px). Minimum : ${minW}×${minH}px.`);
   }
 
-  // ─── Orientation permis (paysage obligatoire) ──────────────────
+  // Orientation permis (paysage obligatoire)
   if (type === 'permis' && metadata.height > metadata.width) {
     errors.push('Veuillez photographier le permis en mode paysage (horizontal).');
   }
 
-  // ─── Luminosité ────────────────────────────────────────────────
+  // Luminosité
   try {
     const stats = await sharp(filePath)
       .resize({ width: 256, fit: 'inside' })
@@ -109,10 +109,10 @@ async function validateImage(filePath, type = 'generic') {
       errors.push('Image sur-exposée (trop claire). Évitez de pointer vers une source lumineuse directe.');
     }
   } catch {
-    // ignore — sharp peut échouer sur certains formats
+    // ignore - sharp peut échouer sur certains formats
   }
 
-  // ─── Détection flou ────────────────────────────────────────────
+  // Détection flou
   const blurScore = await computeBlurScore(filePath);
   if (blurScore !== null && blurScore < CONFIG.BLUR_THRESHOLD) {
     errors.push('Image floue. Stabilisez votre appareil et assurez-vous que le texte est lisible.');
